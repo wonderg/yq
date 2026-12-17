@@ -10,19 +10,10 @@ This can be controlled by:
 
 | Flag | Default |Sample XML | 
 | -- | -- |  -- |
- | `--xml-attribute-prefix` | `+` (changing to `+@` soon) | Legs in ```<cat legs="4"/>``` |  
+ | `--xml-attribute-prefix` | `+@` | Legs in ```<cat legs="4"/>``` |
  |  `--xml-content-name` | `+content` | Meow in ```<cat>Meow <fur>true</true></cat>``` |
  | `--xml-directive-name` | `+directive` | ```<!DOCTYPE config system "blah">``` |
  | `--xml-proc-inst-prefix` | `+p_` |  ```<?xml version="1"?>``` |
-
-
-{% hint style="warning" %}
-Default Attribute Prefix will be changing in v4.30!
-In order to avoid name conflicts (e.g. having an attribute named "content" will create a field that clashes with the default content name of "+content") the attribute prefix will be changing to "+@".
-
-This will affect users that have not set their own prefix and are not roundtripping XML changes.
-
-{% endhint %}
 
 ## Encoder / Decoder flag options
 
@@ -146,7 +137,7 @@ will output
 ```
 
 ## Parse xml: attributes
-Attributes are converted to fields, with the default attribute prefix '+'. Use '--xml-attribute-prefix` to set your own.
+Attributes are converted to fields with the default prefix `+@`. Use `--xml-attribute-prefix` to set a different prefix.
 
 Given a sample.xml file of:
 ```xml
@@ -165,6 +156,25 @@ will output
 cat:
   +@legs: "4"
   legs: "7"
+```
+
+## Parse xml: read an attribute
+Use `.cat."+@legs"` to read the `legs` attribute. The selector `.cat.legs` reads the child element and returns `7`.
+
+Given a sample.xml file of:
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<cat legs="4">
+  <legs>7</legs>
+</cat>
+```
+then
+```bash
+yq -oy '.cat."+@legs"' sample.xml
+```
+will output
+```yaml
+4
 ```
 
 ## Parse xml: attributes with content

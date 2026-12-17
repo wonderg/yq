@@ -277,6 +277,8 @@ const expectedXmlWithProcInstAndDirectives = `<?xml version="1.0"?>
 </apple>
 `
 
+const xmlWithAttributeAndChild = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<cat legs=\"4\">\n  <legs>7</legs>\n</cat>"
+
 var xmlScenarios = []formatScenario{
 	{
 		skipDoc:     true,
@@ -392,9 +394,16 @@ var xmlScenarios = []formatScenario{
 	},
 	{
 		description:    "Parse xml: attributes",
-		subdescription: "Attributes are converted to fields, with the default attribute prefix '+'. Use '--xml-attribute-prefix` to set your own.",
-		input:          "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<cat legs=\"4\">\n  <legs>7</legs>\n</cat>",
+		subdescription: "Attributes are converted to fields with the default prefix `+@`. Use `--xml-attribute-prefix` to set a different prefix.",
+		input:          xmlWithAttributeAndChild,
 		expected:       "+p_xml: version=\"1.0\" encoding=\"UTF-8\"\ncat:\n    +@legs: \"4\"\n    legs: \"7\"\n",
+	},
+	{
+		description:    "Parse xml: read an attribute",
+		subdescription: "Use `.cat.\"+@legs\"` to read the `legs` attribute. The selector `.cat.legs` reads the child element and returns `7`.",
+		input:          xmlWithAttributeAndChild,
+		expression:     `.cat."+@legs"`,
+		expected:       "4\n",
 	},
 	{
 		description:    "Parse xml: attributes with content",
